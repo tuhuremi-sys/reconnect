@@ -1,0 +1,52 @@
+name: ギャラリー自動更新
+
+# gallery_src/ に写真を入れて push すると、photos/01.jpg〜 と gallery.json を自動で作り直す
+on:
+  push:
+    branches: [main]
+    paths:
+      - "gallery_src/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: gallery
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pillow
+
+      - run: python tools/build_gallery.py
+
+      - name: 変更をコミット
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A photos gallery.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "ギャラリーを自動更新"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Actions からの push では Pages の再公開が走らないことがあるので、明示的に依頼する
+      - name: Pages を再公開
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "::warning::Pages の再公開依頼に失敗しました（数分後に自動で反映される場合があります）"
