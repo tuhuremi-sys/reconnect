@@ -1,29 +1,25 @@
 {
   "photos": [
     {
-      "title": "1枚目のタイトル",
-      "author": "撮影者",
-      "comment": "ひとこと",
-      "tags": [
-        "写真撮影"
-      ],
-      "date": "2026-12-08"
+      "title": "01",
+      "author": "",
+      "comment": "",
+      "tags": [],
+      "date": "2026-12-11"
     },
     {
-      "title": "2枚目のタイトル",
-      "author": "撮影者",
-      "comment": "ひとこと",
-      "tags": [
-        "ワールド巡り"
-      ],
-      "date": "2026-12-08"
+      "title": "02",
+      "author": "",
+      "comment": "",
+      "tags": [],
+      "date": "2026-12-11"
     },
     {
       "title": "03",
       "author": "",
       "comment": "",
       "tags": [],
-      "date": "2026-12-08"
+      "date": "2026-12-11"
     }
   ]
 }
